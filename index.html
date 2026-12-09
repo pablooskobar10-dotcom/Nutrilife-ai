@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriLife · Prototipo de demostración</title>
+<meta name="claude:search" content="Prototipo interactivo de NutriLife, una app de nutrición, salud y entrenamiento con asistente de IA. Incluye inicio con chat, dietas, biblioteca de patologías, entrenamiento, seguimiento y perfil, con datos ficticios. Diseño minimalista en verde bosque, verde salvia y blanco cálido, similar a una app de bienestar o coaching nutricional.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF7F0;--sf:#FFFEFB;--ink:#1F2A24;--mu:#5F6E65;--ln:#E7E2D5;--fo:#1F4D3A;--fo2:#143828;--ss:#E6EDE1;--ac:#1F4D3A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1612;--sf:#15211B;--ink:#EAF0EA;--mu:#9DB0A3;--ln:#25362D;--fo:#2E6A51;--fo2:#1B4634;--ss:#1E2E25;--ac:#9ACDB0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1612;--sf:#15211B;--ink:#EAF0EA;--mu:#9DB0A3;--ln:#25362D;--fo:#2E6A51;--fo2:#1B4634;--ss:#1E2E25;--ac:#9ACDB0;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,.brand,.ring b{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin-bottom:6px}h2{font-size:clamp(22px,3.4vw,30px);line-height:1.2}h3{font-size:16px;font-weight:600}
+a{color:var(--ac)}
+.ban{background:var(--ss);text-align:center;font-size:12.5px;padding:7px 12px;border-bottom:1px solid var(--ln)}
+.app{display:grid;grid-template-columns:252px 1fr}
+nav{position:sticky;top:0;height:100vh;padding:24px 14px;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:4px}
+.brand{font-size:21px;font-weight:600;padding:4px 10px 18px;color:var(--ac)}
+nav a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--mu);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{background:var(--ss)}nav a.on{background:var(--fo);color:#F6F3EA}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{padding:32px clamp(16px,4vw,48px) 48px;max-width:1080px;width:100%}
+.view[hidden]{display:none}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.sub{color:var(--mu)}.mb{margin-bottom:20px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.k{font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap;font-size:13px;text-decoration:none}
+.chip{border:0;border-radius:99px;padding:7px 13px;background:var(--ss);color:var(--ink);font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.chip.on{background:var(--fo);color:#F6F3EA}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;background:var(--ss);color:var(--ac);padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.hero{background:linear-gradient(135deg,var(--fo),var(--fo2));color:#F6F3EA;border-radius:28px;padding:clamp(22px,4vw,36px);margin-bottom:20px}
+.hero h2{margin:10px 0 18px}.hero .tag{background:rgba(255,255,255,.16);color:#F6F3EA}
+.hero .chip{background:rgba(255,255,255,.14);color:#F6F3EA}.hero .tabs{margin:14px 0 0}
+.ask{display:flex;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:6px}
+.ask input{flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;outline:0}
+.ask input::placeholder{color:rgba(246,243,234,.72)}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:#F6F3EA;color:var(--fo2);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.ask.l{background:var(--bg);border-color:var(--ln);margin-top:14px}.ask.l input::placeholder{color:var(--mu)}.ask.l .btn{background:var(--fo);color:#F6F3EA}
+.bar{height:8px;border-radius:9px;background:var(--ss);overflow:hidden}.bar i{display:block;height:100%;background:var(--fo);border-radius:9px}
+.bl{margin-bottom:14px}.bl .row{margin-bottom:5px}
+.ring{--p:0;width:116px;height:116px;border-radius:50%;background:conic-gradient(var(--fo) calc(var(--p)*1%),var(--ss) 0);display:grid;place-items:center;flex:none}
+.ring b{width:90px;height:90px;border-radius:50%;background:var(--sf);display:grid;place-items:center;align-content:center;text-align:center;font-size:19px;line-height:1.1}
+.ring small{font:400 10.5px Inter,system-ui,sans-serif;color:var(--mu)}
+.meal{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}.meal:first-child{border-top:0}
+.meal label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}
+input[type=checkbox]{accent-color:var(--fo);width:18px;height:18px;flex:none}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:300px;max-height:54vh;overflow-y:auto}
+.m{max-width:88%;padding:12px 15px;border-radius:18px;background:var(--ss)}.m.u{align-self:flex-end;background:var(--fo);color:#F6F3EA}
+.src{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.src span{font-size:11.5px;color:var(--ac);border:1px solid var(--ln);border-radius:99px;padding:2px 9px;background:var(--sf)}
+input.si{width:100%;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:12px}
+details{border-top:1px solid var(--ln);padding:14px 0}summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+.sp{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.sp.on{background:var(--fo);color:#F6F3EA;border-color:var(--fo)}
+.ln{fill:none;stroke:var(--fo);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.dt{fill:var(--fo)}
+.av{width:64px;height:64px;border-radius:50%;background:var(--fo);color:#F6F3EA;display:grid;place-items:center;font:500 26px Fraunces,Georgia,serif;flex:none}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}.kv div{background:var(--bg);border-radius:14px;padding:12px}.kv b{display:block;font-size:17px}
+.sw{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln);cursor:pointer}
+@media(max-width:860px){.app{display:block}nav{position:fixed;z-index:5;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--ln);background:var(--sf)}.brand,nav a span{display:none}main{padding-bottom:96px}}
+</style></head><body>
+<div class="ban"><b>Prototipo de demostración.</b> Todos los datos son ficticios y no constituyen consejo sanitario.</div>
+<div class="app"><nav id="nav" aria-label="Principal"><div class="brand">🌿 NutriLife</div></nav><main>
+
+<section class="view" id="v-inicio" hidden>
+<p class="sub" id="dt"></p><h1 class="mb">Hola, Alex <span class="tag">Demo</span></h1>
+<div class="hero"><span class="tag">Asistente NutriLife</span><h2>¿En qué puedo ayudarte hoy?</h2>
+<div class="ask"><input id="hq" placeholder="Pregunta sobre tu menú, tus macros o tu entrenamiento…" aria-label="Pregunta al asistente"><button class="btn" id="hs">Preguntar</button></div><div class="tabs" id="hc"></div></div>
+<div class="g">
+<div class="card"><div class="row mb"><h3>Tu día</h3><span class="tag">Datos ficticios</span></div><div class="row" style="gap:20px"><div class="ring" id="ring"><b><span id="rk"></span><small>de 2.200 kcal</small></b></div><div id="hm" style="flex:1"></div></div></div>
+<div class="card"><div class="row"><h3>Menú de hoy</h3><a href="#nutricion" class="k">Ver plan →</a></div><div id="hmeals"></div></div>
+<div class="card"><h3>Entrenamiento de hoy</h3><p class="sub">Fuerza A · Tren inferior · 5 ejercicios · unos 50 min</p><a class="chip" href="#entrenamiento" style="display:inline-block;margin-top:14px">Empezar sesión</a></div>
+<div class="card"><h3 class="mb">Hábitos de hoy</h3><div id="hh"></div></div>
+</div></section>
+
+<section class="view" id="v-asistente" hidden><h1>Asistente IA</h1>
+<p class="sub mb">Simulación con respuestas de ejemplo. En la versión real consultará tus datos, herramientas de cálculo y fuentes citadas.</p>
+<div class="card"><div class="chat" id="chat" aria-live="polite"></div><div class="tabs" id="cc" style="margin:14px 0 0"></div>
+<div class="ask l"><input id="cq" placeholder="Escribe tu pregunta…" aria-label="Escribe tu pregunta"><button class="btn" id="cs">Enviar</button></div></div>
+<p class="sub" style="font-size:12.5px;margin-top:12px">NutriLife es una herramienta educativa y no sustituye el consejo de profesionales sanitarios.</p></section>
+
+<section class="view" id="v-nutricion" hidden><h1>Nutrición y planificación de dietas</h1>
+<p class="sub mb">Menú semanal de ejemplo. Marca lo que has comido y verás cómo se actualiza tu día.</p>
+<div class="g"><div class="card"><div class="tabs" id="tabs"></div><div id="nm"></div><p class="sub" id="nt" style="border-top:1px solid var(--ln);padding-top:12px"></p></div>
+<div class="card"><div class="row mb"><h3>Objetivo diario</h3><span class="tag">Demo</span></div><p class="sub mb">2.200 kcal · Proteína 140 g · Hidratos 250 g · Grasas 70 g</p>
+<h3 class="mb">Lista de la compra</h3><div id="sl"></div></div></div></section>
+
+<section class="view" id="v-patologias" hidden><h1>Biblioteca de patologías</h1>
+<p class="sub mb"><b>Contenido ficticio de demostración, sin validez clínica.</b> En la versión real, cada ficha tendrá fuentes citadas, nivel de evidencia y revisión profesional.</p>
+<div class="card"><input class="si" id="pq" placeholder="Buscar patología…" aria-label="Buscar patología"><div class="tabs" id="pc"></div><div id="pl"></div></div></section>
+
+<section class="view" id="v-entrenamiento" hidden><h1>Entrenamiento</h1>
+<p class="sub mb">Rutina de ejemplo. Toca cada serie para marcarla como hecha.</p>
+<div class="g"><div class="card"><div class="tabs" id="tt"></div><div id="tx"></div></div>
+<div class="card"><h3 class="mb">Semana <span class="tag">Demo</span></h3><div class="tabs"><span class="chip">L · Fuerza A</span><span class="chip">M · Descanso</span><span class="chip on">X · Fuerza B</span><span class="chip">J · Descanso</span><span class="chip">V · Zona 2</span></div>
+<h3 style="margin:8px 0">Progresión: sentadilla goblet</h3><div class="row"><span class="sub">20 kg → 24 kg en 4 semanas</span><span class="k">+20 %</span></div><div class="bar" style="margin-top:8px"><i style="width:80%"></i></div></div></div></section>
+
+<section class="view" id="v-seguimiento" hidden><h1>Seguimiento y progreso</h1>
+<p class="sub mb">Evolución con datos ficticios. Tú decides qué métricas quieres ver.</p>
+<div class="g"><div class="card"><div class="row mb"><h3>Peso (8 semanas)</h3><label class="k"><input type="checkbox" class="hp"> Ocultar peso</label></div><div id="wc"></div></div>
+<div class="card"><h3 class="mb">Hábitos de la semana</h3><div id="hb"></div></div></div></section>
+
+<section class="view" id="v-perfil" hidden><h1>Perfil personal</h1>
+<p class="sub mb">Perfil de demostración. En la versión real, tus datos de salud requerirán consentimiento explícito.</p>
+<div class="g"><div class="card"><div class="row" style="justify-content:flex-start;gap:16px"><div class="av">A</div><div><h3>Alex Demo</h3><span class="sub">alex@ejemplo.demo</span></div></div>
+<div class="kv"><div><span class="sub">Edad</span><b>29 años</b></div><div><span class="sub">Altura</span><b>172 cm</b></div><div><span class="sub">Peso</span><b>76,9 kg</b></div><div><span class="sub">Actividad</span><b>Moderada</b></div></div>
+<p><b>Objetivo:</b> recomposición corporal</p><p class="sub">Preferencias: cocina mediterránea, pocos ultraprocesados. Sin alergias declaradas.</p></div>
+<div class="card"><h3 class="mb">Privacidad y preferencias</h3>
+<label class="sw"><input type="checkbox" checked> Guardar el historial de conversaciones</label>
+<label class="sw"><input type="checkbox"> Compartir un resumen con mi profesional</label>
+<label class="sw"><input type="checkbox" class="hp"> Ocultar mi peso en la aplicación</label></div></div></section>
+
+</main></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],f=n=>String(n).replace('.',','),nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const V=[['inicio','Inicio','M3 11l9-8 9 8M5 10v10h14V10'],['asistente','Asistente IA','M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17v4M17 19h4'],['nutricion','Nutrición y dietas','M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7'],['patologias','Biblioteca de patologías','M5 4h13v16H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h11'],['entrenamiento','Entrenamiento','M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'],['seguimiento','Seguimiento y progreso','M4 20V4M4 20h16M8 15l4-4 3 3 5-6'],['perfil','Perfil personal','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6']];
+$('#nav').insertAdjacentHTML('beforeend',V.map(v=>`<a href="#${v[0]}" data-v="${v[0]}" title="${v[1]}" aria-label="${v[1]}"><svg viewBox="0 0 24 24"><path d="${v[2]}"/></svg><span>${v[1]}</span></a>`).join(''));
+function route(){const h=(location.hash||'#inicio').slice(1),id=V.some(v=>v[0]==h)?h:'inicio';$$('.view').forEach(e=>e.hidden=e.id!='v-'+id);$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==id));scrollTo(0,0)}
+addEventListener('hashchange',route);
+const TG={k:2200,p:140,c:250,f:70},DS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const M=[[['Desayuno','Avena con yogur y frutos rojos',20,60,12],['Comida','Lentejas estofadas con verduras',38,90,20],['Merienda','Tostada integral con aguacate',12,36,18],['Cena','Salmón al horno con boniato',40,50,24]],
+[['Desayuno','Tortilla de claras con pan integral',30,52,16],['Comida','Arroz integral con pollo y verduras',42,88,16],['Merienda','Yogur natural con nueces y miel',14,26,16],['Cena','Merluza con ensalada y patata',36,48,14]],
+[['Desayuno','Tostadas con tomate y huevo',24,48,16],['Comida','Pasta integral con verduras y atún',40,92,18],['Merienda','Fruta y un puñado de almendras',8,34,16],['Cena','Tortilla de calabacín con ensalada',30,30,22]]];
+const kc=m=>4*m[2]+4*m[3]+9*m[4],S={d:0,t:0,sets:{},done:{'0-0':1,'0-1':1},hide:false},day=d=>M[d%3];
+const tot=(d,o)=>day(d).reduce((a,m,i)=>{if(o&&!S.done[d+'-'+i])return a;a.k+=kc(m);a.p+=m[2];a.c+=m[3];a.f+=m[4];return a},{k:0,p:0,c:0,f:0});
+const meals=d=>day(d).map((m,i)=>`<div class="meal"><label><input type="checkbox" data-m="${d}-${i}" ${S.done[d+'-'+i]?'checked':''}><span><b>${m[0]}</b><br><span class="sub">${m[1]}</span></span></label><span class="k">${kc(m)} kcal</span></div>`).join('');
+const bars=a=>a.map(x=>`<div class="bl"><div class="row"><span>${x[0]}</span><span class="k">${x[1]}</span></div><div class="bar"><i style="width:${Math.min(100,x[2])}%"></i></div></div>`).join('');
+const H=[['Agua','6 de 8 vasos',75],['Pasos','7.800 de 10.000',78],['Sueño','7,2 de 8 h',90],['Adherencia al menú','82 % esta semana',82]];
+function home(){const t=tot(0,1);$('#rk').textContent=t.k.toLocaleString('es-ES');$('#ring').style.setProperty('--p',Math.min(100,t.k/TG.k*100));
+$('#hm').innerHTML=bars([['Proteína',t.p+' / '+TG.p+' g',t.p/TG.p*100],['Hidratos',t.c+' / '+TG.c+' g',t.c/TG.c*100],['Grasas',t.f+' / '+TG.f+' g',t.f/TG.f*100]]);$('#hmeals').innerHTML=meals(0)}
+function nutri(){$('#tabs').innerHTML=DS.map((n,i)=>`<button class="chip ${i==S.d?'on':''}" data-d="${i}">${n}</button>`).join('');$('#nm').innerHTML=meals(S.d);const t=tot(S.d);$('#nt').innerHTML=`Menú del día: <b>${t.k}</b> kcal · P ${t.p} g · H ${t.c} g · G ${t.f} g`}
+const P=[['Diabetes mellitus tipo 2','Endocrino-metabólico','moderada','La alimentación influye en el control de la glucosa. Las pautas habituales priorizan hidratos de carbono de calidad, fibra y control del peso, siempre individualizadas por el equipo sanitario.'],
+['Hipertensión arterial','Cardiovascular','alta','Reducir la sal, tomar más frutas, verduras y legumbres, y mantener actividad física regular son recomendaciones generales que ayudan a controlar la presión arterial.'],
+['Dislipemia','Cardiovascular','alta','Se suele recomendar limitar las grasas saturadas y trans, priorizar grasas insaturadas y aumentar la fibra soluble, además de otros hábitos de vida.'],
+['Enfermedad celíaca','Digestivo','alta','El tratamiento es una dieta sin gluten estricta y mantenida, con seguimiento profesional y atención a la contaminación cruzada.'],
+['Intolerancia a la lactosa','Digestivo','moderada','El grado de tolerancia varía. Muchas personas toleran pequeñas cantidades y existen alternativas sin lactosa, cuidando el aporte de calcio.'],
+['Enfermedad renal crónica','Renal','moderada','La pauta dietética depende del estadio y de la analítica de cada persona, y no debe ajustarse por cuenta propia.']];
+let pf='Todas',pq='';
+function pat(){$('#pc').innerHTML=['Todas',...new Set(P.map(p=>p[1]))].map(c=>`<button class="chip ${c==pf?'on':''}" data-c="${c}">${c}</button>`).join('');
+$('#pl').innerHTML=P.filter(p=>(pf=='Todas'||p[1]==pf)&&nz(p[0]+p[1]).includes(pq)).map(p=>`<details><summary><span>${p[0]}<br><span class="sub" style="font-weight:400;font-size:13px">${p[1]}</span></span><span class="tag">Evidencia ${p[2]} · demo</span></summary><p style="margin-top:10px">${p[3]}</p><p class="sub" style="margin-top:8px;font-size:13px">Fuentes: [demostración]. Señales de alarma: ante síntomas nuevos o intensos, consulta con un profesional sanitario.</p></details>`).join('')||'<p class="sub">Sin resultados.</p>'}
+const T=[['Fuerza A · Tren inferior',[['Sentadilla goblet',3,'10',24],['Peso muerto rumano',3,'8',40],['Zancadas',3,'10',12],['Puente de glúteo',3,'12',30],['Plancha',2,'40 s',0]]],
+['Fuerza B · Tren superior',[['Press con mancuernas',3,'10',18],['Remo con mancuerna',3,'10',20],['Press militar',3,'8',12],['Jalón al pecho',3,'12',35],['Curl de bíceps',2,'12',10]]],
+['Zona 2 · Cardio suave',[['Caminata rápida o bici',1,'35 min',0],['Movilidad de cadera',2,'8',0]]]];
+function train(){$('#tt').innerHTML=T.map((t,i)=>`<button class="chip ${i==S.t?'on':''}" data-t="${i}">${t[0]}</button>`).join('');
+$('#tx').innerHTML=T[S.t][1].map((e,i)=>`<div class="meal"><span style="flex:1"><b>${e[0]}</b><br><span class="sub">${e[1]} × ${e[2]}${e[3]?' · '+e[3]+' kg':''}</span></span><span class="row" style="gap:6px">${Array.from({length:e[1]},(_,j)=>`<button class="sp ${S.sets[S.t+'-'+i+'-'+j]?'on':''}" data-s="${S.t}-${i}-${j}" aria-label="Serie ${j+1}">${j+1}</button>`).join('')}</span></div>`).join('')}
+const W=[78.4,78.1,78.3,77.8,77.6,77.4,77.1,76.9];
+function seg(){const pt=W.map((w,i)=>[10+i*40,10+(78.7-w)/2.2*90]);
+$('#wc').innerHTML=S.hide?'<p class="sub">Peso oculto. Puedes volver a mostrarlo cuando quieras.</p>':`<svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Evolución del peso con datos ficticios"><polyline class="ln" points="${pt.map(p=>p.join(',')).join(' ')}"/>${pt.map(p=>`<circle class="dt" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('')}</svg><p class="sub">${f(W[0])} → ${f(W[7])} kg en 8 semanas (ficticio)</p>`;$$('.hp').forEach(e=>e.checked=S.hide)}
+const C=$('#chat'),Q=['¿Qué ceno hoy?','¿Cuánta proteína me falta?','Explícame qué es la fibra','¿Qué toca entrenar hoy?'];
+function add(t,u,src){const d=document.createElement('div');d.className='m'+(u?' u':'');d.textContent=t;if(src)d.insertAdjacentHTML('beforeend',`<div class="src">${src.map(s=>`<span>${s}</span>`).join('')}</div>`);C.append(d);C.scrollTop=C.scrollHeight;return d}
+const R=[[/cen|noche/,()=>{const t=tot(0,1);return[`Hoy llevas unas ${t.k} kcal y ${t.p} g de proteína, así que aún tienes margen para una cena completa. Una opción coherente con tu menú: salmón al horno con boniato y verduras.`,['Menú de hoy (demo)','Requerimientos (demo)']]}],
+[/prote/,()=>{const t=tot(0,1);return[`Tu objetivo de ejemplo es de ${TG.p} g de proteína al día y hoy llevas ${t.p} g. Repartirla entre las comidas, con una fuente en cada una (huevos, pescado, legumbres, lácteos), suele ser más práctico que concentrarla en una sola.`,['Requerimientos (demo)']]}],
+[/fibra/,()=>[`La fibra favorece la saciedad y el tránsito intestinal. Las legumbres, la avena, las verduras y la fruta con piel son buenas fuentes, y conviene aumentarla poco a poco bebiendo suficiente agua.`,['Ficha de nutrientes (demo)']]],
+[/entren|rutina|fuerza|ejerc/,()=>[`Hoy te toca “Fuerza A · Tren inferior”: cinco ejercicios, unos 50 minutos. Empieza con una o dos series de aproximación en la sentadilla goblet.`,['Rutina semanal (demo)']]],
+[/./,()=>[`Esta es una respuesta simulada. En la versión real, NutriLife usará tus datos, herramientas de cálculo y fuentes citadas. Prueba a preguntar por la cena, la proteína, la fibra o tu entrenamiento.`,['Demostración']]]];
+function ask(q){q=q.trim();if(!q)return;location.hash='#asistente';add(q,1);const tp=add('…');setTimeout(()=>{tp.remove();const a=R.find(x=>x[0].test(q.toLowerCase()))[1]();add(a[0],0,a[1])},700)}
+const send=(i,b)=>{$(b).onclick=()=>{ask($(i).value);$(i).value=''};$(i).onkeydown=e=>{if(e.key=='Enter')$(b).click()}};send('#hq','#hs');send('#cq','#cs');
+$('#pq').oninput=e=>{pq=nz(e.target.value);pat()};
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.q)ask(d.q);else if(d.d!==undefined){S.d=+d.d;nutri()}else if(d.t!==undefined){S.t=+d.t;train()}else if(d.c!==undefined){pf=d.c;pat()}else if(d.s!==undefined){S.sets[d.s]=!S.sets[d.s];train()}});
+addEventListener('change',e=>{const t=e.target;if(t.dataset.m){S.done[t.dataset.m]=t.checked;home();nutri()}if(t.classList.contains('hp')){S.hide=t.checked;seg()}});
+const dt=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});$('#dt').textContent=dt[0].toUpperCase()+dt.slice(1);
+$('#hc').innerHTML=$('#cc').innerHTML=Q.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('');
+$('#hh').innerHTML=$('#hb').innerHTML=bars(H);
+$('#sl').innerHTML=['Avena y frutos rojos','Lentejas y verduras de temporada','Salmón fresco y boniato','Yogur natural y huevos'].map(x=>`<label class="sw"><input type="checkbox"> ${x}</label>`).join('');
+add('Hola, soy NutriLife. Puedo ayudarte con tu menú, tus macros o tu entrenamiento. Las respuestas de este prototipo son simuladas.',0,['Demostración']);
+home();nutri();pat();train();seg();route();
+</script></body></html>
